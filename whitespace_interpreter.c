@@ -245,41 +245,53 @@ void execute_whitespace(const char *code) {
     }
 }
 
-int main() {
-    // The Whitespace program (lowercase to uppercase converter)
-    const char *program = 
-        "\n   \t  \t \t\t\n"  // Label 0 (loop start)
-        "\t\n\t \n"           // Read character to heap[0]
-        "\t\t\t\n"            // Retrieve heap[0]
-        "   \t\n"             // Push 1
-        "\t   \t\n"           // Subtract (to check for EOF which is typically -1 or less)
-        "\n\t  \t \t\t\n"     // Jump if negative to label 1 (exit)
-        "\t\t\t\n"            // Retrieve heap[0]
-        "   \t\t    \t\n"     // Push 97 (lowercase 'a')
-        "\t   \t\n"           // Subtract
-        "   \n "              // Duplicate
-        "\n\t\t \t \t\t\n"    // Jump if negative to label 2 (not lowercase)
-        "   \t\t \t \t\n"     // Push 25 (range for lowercase)
-        "\t   \t\n"           // Subtract
-        "\n\t \t\t  \t\n"     // Jump if positive to label 3 (not lowercase)
-        "\t\t\t\n"            // Retrieve heap[0]
-        "   \t     \n"        // Push 32
-        "\t   \t\n"           // Subtract (convert to uppercase)
-        "\t\n  \n"            // Output character
-        "\n \n\t  \t \t\t\n"  // Jump to label 0 (loop)
-        "\n  \t\t  \t\n"      // Label 3 (not lowercase)
-        "\n  \t \t\t\n"       // Label 2 (not lowercase)
-        "\t\t\t\n"            // Retrieve heap[0]
-        "\t\n  \n"            // Output character
-        "\n \n\t  \t \t\t\n"  // Jump to label 0 (loop)
-        "\n  \t \t\t\n"       // Label 1 (exit)
-        "\n\n\n";             // End program
+char* read_file(const char *filename) {
+    FILE *file = fopen(filename, "rb");
+    if (!file) {
+        fprintf(stderr, "Error: Could not open file '%s'\n", filename);
+        return NULL;
+    }
     
-    printf("Whitespace Lowercase to Uppercase Converter\n");
+    // Get file size
+    fseek(file, 0, SEEK_END);
+    long size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    
+    // Allocate memory and read file
+    char *content = (char*)malloc(size + 1);
+    if (!content) {
+        fprintf(stderr, "Error: Memory allocation failed\n");
+        fclose(file);
+        return NULL;
+    }
+    
+    fread(content, 1, size, file);
+    content[size] = '\0';
+    fclose(file);
+    
+    return content;
+}
+
+int main(int argc, char *argv[]) {
+    const char *filename = "whitespace.ws";
+    
+    // Allow specifying a different file as command line argument
+    if (argc > 1) {
+        filename = argv[1];
+    }
+    
+    // Read the Whitespace program from file
+    char *program = read_file(filename);
+    if (!program) {
+        return 1;
+    }
+    
+    printf("Whitespace Interpreter - Running '%s'\n", filename);
     printf("Enter text (Ctrl+D or Ctrl+Z to end):\n");
     
     execute_whitespace(program);
     
+    free(program);
     printf("\n");
     return 0;
 }
